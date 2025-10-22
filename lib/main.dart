@@ -11,11 +11,12 @@ class MainApp extends StatefulWidget {
   State<MainApp> createState() => _MainAppState();
 }
 
-enum HomeSubpage { home, scoutReport, pitScout, note, matchBet}
+enum HomeSubpage { home, scoutReport, pitScout, note, matchBet }
 
-class _MainAppState extends State<MainApp> {
+class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   int currentPage = 0;
   HomeSubpage currentHomeSubpage = HomeSubpage.home;
+  TabController? tabController;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +25,39 @@ class _MainAppState extends State<MainApp> {
       home: Builder(
         builder: (BuildContext context) {
           return Scaffold(
+            appBar: [
+              switch (currentHomeSubpage) {
+                HomeSubpage.home => AppBar(title: Text('Home')),
+                HomeSubpage.scoutReport => AppBar(
+                  title: Text('Scout Report'),
+                  bottom: TabBar(
+                    tabs: [
+                      Tab(text: 'MATCH'),
+                      Tab(text: 'AUTO'),
+                      Tab(text: 'TELEOP'),
+                      Tab(text: 'POST-ROUND'),
+                    ],
+                    controller: tabController,
+                  ),
+                ),
+                HomeSubpage.pitScout => AppBar(
+                  title: Text('Pit Scout'),
+                  bottom: TabBar(
+                    tabs: [
+                      Tab(text: 'MATCH'),
+                      Tab(text: 'ROBOT INFORMATION'),
+                      Tab(text: 'IMAGES'),
+                    ],
+                    controller: tabController,
+                  ),
+                ),
+                HomeSubpage.note => AppBar(title: Text('Note')),
+                HomeSubpage.matchBet => AppBar(),
+              },
+              AppBar(),
+              AppBar(title: Text('Data')),
+              AppBar(title: Text('Profile')),
+            ][currentPage],
             floatingActionButton: FloatingActionButton(
               onPressed: () {
                 showModalBottomSheet(
@@ -38,11 +72,10 @@ class _MainAppState extends State<MainApp> {
                             description:
                                 'Scouting reports are used to collect data on a robot for a single match.',
                             onTap: () {
-                              setState(() {
-                                Navigator.pop(context);
-                                currentPage = 0;
-                                currentHomeSubpage = HomeSubpage.scoutReport;
-                              });
+                              resetAndGoToSubpage(
+                                context,
+                                HomeSubpage.scoutReport,
+                              );
                             },
                           ),
                         ),
@@ -53,11 +86,10 @@ class _MainAppState extends State<MainApp> {
                             description:
                                 'Pit scouting reports are used to collect data on a robot\'s capabilities and features.',
                             onTap: () {
-                              setState(() {
-                                Navigator.pop(context);
-                                currentPage = 0;
-                                currentHomeSubpage = HomeSubpage.pitScout;
-                              });
+                              resetAndGoToSubpage(
+                                context,
+                                HomeSubpage.pitScout,
+                              );
                             },
                           ),
                         ),
@@ -68,11 +100,7 @@ class _MainAppState extends State<MainApp> {
                             description:
                                 'Notes are singular observations on robot performance. They are not as comprehensive as scout reports.',
                             onTap: () {
-                              setState(() {
-                                Navigator.pop(context);
-                                currentPage = 0;
-                                currentHomeSubpage = HomeSubpage.note;
-                              });
+                              resetAndGoToSubpage(context, HomeSubpage.note);
                             },
                           ),
                         ),
@@ -80,14 +108,12 @@ class _MainAppState extends State<MainApp> {
                           child: InkwellButton(
                             icon: Icons.payments,
                             name: 'Match Bet',
-                            description:
-                                'Bet on a match',
+                            description: 'Bet on a match',
                             onTap: () {
-                              setState(() {
-                                Navigator.pop(context);
-                                currentPage = 0;
-                                currentHomeSubpage = HomeSubpage.matchBet;
-                              });
+                              resetAndGoToSubpage(
+                                context,
+                                HomeSubpage.matchBet,
+                              );
                             },
                           ),
                         ),
@@ -150,6 +176,24 @@ class _MainAppState extends State<MainApp> {
         },
       ),
     );
+  }
+
+  void resetAndGoToSubpage(BuildContext context, HomeSubpage subpage) {
+    setState(() {
+      Navigator.pop(context);
+      currentPage = 0;
+      currentHomeSubpage = subpage;
+      tabController = TabController(
+        length: switch (currentHomeSubpage) {
+          HomeSubpage.home => 0,
+          HomeSubpage.scoutReport => 4,
+          HomeSubpage.pitScout => 3,
+          HomeSubpage.note => 0,
+          HomeSubpage.matchBet => 0,
+        },
+        vsync: this,
+      );
+    });
   }
 }
 
